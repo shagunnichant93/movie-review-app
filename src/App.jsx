@@ -2,8 +2,8 @@ import { useState } from "react";
 import { movies } from "./data/movies";
 import MovieCard from "./components/MovieCard";
 import Filters from "./components/Filters";
+import MovieDetails from "./components/MovieDetails";
 
-// Build the dropdown options from our data (no duplicates)
 const genres = [...new Set(movies.map((m) => m.genre))];
 const years = [...new Set(movies.map((m) => m.year))].sort((a, b) => b - a);
 
@@ -12,14 +12,30 @@ export default function App() {
   const [genre, setGenre] = useState("All");
   const [year, setYear] = useState("All");
   const [minRating, setMinRating] = useState(0);
+  const [selectedId, setSelectedId] = useState(null); // which movie is open
+  const [userRatings, setUserRatings] = useState({}); // e.g. { 1: 5, 3: 4 }
 
-  const filteredMovies = movies.filter(
+  // Mix the user's rating into the average
+  const withAverage = movies.map((movie) => {
+    const mine = userRatings[movie.id];
+    if (!mine) return movie;
+    const total = movie.rating * movie.votes + mine;
+    return { ...movie, rating: total / (movie.votes + 1), votes: movie.votes + 1 };
+  });
+
+  const filteredMovies = withAverage.filter(
     (movie) =>
       movie.title.toLowerCase().includes(search.toLowerCase()) &&
       (genre === "All" || movie.genre === genre) &&
       (year === "All" || movie.year === Number(year)) &&
       movie.rating >= minRating
   );
+
+  const selectedMovie = withAverage.find((m) => m.id === selectedId);
+
+  function handleRate(movieId, stars) {
+    setUserRatings({ ...userRatings, [movieId]: stars });
+  }
 
   return (
     <div className="min-h-screen bg-slate-900 p-6">
@@ -52,9 +68,22 @@ export default function App() {
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
         {filteredMovies.map((movie) => (
-          <MovieCard key={movie.id} movie={movie} />
+          <MovieCard
+            key={movie.id}
+            movie={movie}
+            onClick={() => setSelectedId(movie.id)}
+          />
         ))}
       </div>
+
+      {selectedMovie && (
+        <MovieDetails
+          movie={selectedMovie}
+          userRating={userRatings[selectedMovie.id]}
+          onRate={(stars) => handleRate(selectedMovie.id, stars)}
+          onClose={() => setSelectedId(null)}
+        />
+      )}
     </div>
   );
 }
