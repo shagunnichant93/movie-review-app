@@ -17,4 +17,4 @@ npm install
 npm run dev
 
 ## Live demo
-(add Netlify link here)
+(https://sage-cuchufli-8a1f07.netlify.app/)
