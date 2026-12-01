@@ -28,9 +28,10 @@ export default function Filters({
         className={selectStyle}
       >
         <option value={0}>Any Rating</option>
-        <option value={3}>3★ and up</option>
-        <option value={4}>4★ and up</option>
-        <option value={4.5}>4.5★ and up</option>
+<option value={2}>2★ and up</option>
+<option value={3}>3★ and up</option>
+<option value={3.5}>3.5★ and up</option>
+<option value={4}>4★ and up</option>
       </select>
     </div>
   );
